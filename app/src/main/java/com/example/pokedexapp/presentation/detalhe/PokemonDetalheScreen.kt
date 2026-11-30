@@ -38,6 +38,7 @@ fun PokemonDetalheScreen(
     viewModel: PokemonDetalheViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val ehFavorito by viewModel.ehFavorito.collectAsState()
 
     Column(modifier = Modifier.fillMaxSize()) {
         TextButton(onClick = onVoltar) {
@@ -65,13 +66,21 @@ fun PokemonDetalheScreen(
                 }
             }
 
-            is PokemonDetalheUiState.Success -> DetalheConteudo(state.detalhe)
+            is PokemonDetalheUiState.Success -> DetalheConteudo(
+                detalhe = state.detalhe,
+                ehFavorito = ehFavorito,
+                onFavoritoClick = { viewModel.onFavoritoClick() }
+            )
         }
     }
 }
 
 @Composable
-fun DetalheConteudo(detalhe: PokemonDetalhe) {
+fun DetalheConteudo(
+    detalhe: PokemonDetalhe,
+    ehFavorito: Boolean,
+    onFavoritoClick: () -> Unit
+) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -84,10 +93,19 @@ fun DetalheConteudo(detalhe: PokemonDetalhe) {
             contentDescription = detalhe.nome,
             modifier = Modifier.size(200.dp)
         )
-        Text(
-            text = "#${detalhe.id.toString().padStart(3, '0')} ${detalhe.nome}",
-            style = typography.headlineMedium
-        )
+
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = "#${detalhe.id.toString().padStart(3, '0')} ${detalhe.nome}",
+                style = typography.headlineMedium
+            )
+            TextButton(onClick = onFavoritoClick) {
+                Text(
+                    text = if (ehFavorito) "❤️" else "🤍",
+                    style = typography.headlineMedium
+                )
+            }
+        }
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             detalhe.tipos.forEach { tipo ->
