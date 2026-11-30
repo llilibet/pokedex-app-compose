@@ -11,19 +11,43 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.navigation.compose.NavHost
+import com.example.pokedexapp.presentation.lista.PokemonListScreen
 import com.example.pokedexapp.ui.theme.PokedexAppTheme
+import dagger.hilt.android.AndroidEntryPoint
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.compose.composable
+import androidx.navigation.navArgument
+import androidx.navigation.NavType
+import com.example.pokedexapp.presentation.detalhe.PokemonDetalheScreen
 
+@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             PokedexAppTheme {
+                val navController = rememberNavController()
+
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
+                    NavHost(
+                        navController = navController,
+                        startDestination = "lista",
                         modifier = Modifier.padding(innerPadding)
-                    )
+                    ) {
+                        composable("lista") {
+                            PokemonListScreen(
+                                onPokemonClick = { nome -> navController.navigate("detalhe/$nome") }
+                            )
+                        }
+                        composable(
+                            route = "detalhe/{nome}",
+                            arguments = listOf(navArgument("nome") { type = NavType.StringType })
+                        ) {
+                            PokemonDetalheScreen(onVoltar = { navController.popBackStack() })
+                        }
+                    }
                 }
             }
         }

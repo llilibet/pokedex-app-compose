@@ -1,0 +1,105 @@
+package com.example.pokedexapp.presentation.lista
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import coil3.compose.AsyncImage
+import com.example.pokedexapp.domain.model.Pokemon
+import com.example.pokedexapp.R
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.runtime.getValue
+
+@Composable
+fun PokemonListScreen(
+    onPokemonClick: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: PokemonListViewModel = hiltViewModel()
+) {
+    val uiState by viewModel.uiState.collectAsState()
+
+    when (val state = uiState) {
+        is PokemonListUiState.Loading -> {
+            Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator()
+            }
+        }
+
+        is PokemonListUiState.Error -> {
+            Column(
+                modifier = modifier.fillMaxSize(),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(text = stringResource(state.mensagem))
+                Spacer(modifier = Modifier.height(8.dp))
+                Button(onClick = { viewModel.carregar() }) {
+                    Text(text = stringResource(R.string.tentar_novamente))
+                }
+            }
+        }
+
+        is PokemonListUiState.Success -> {
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(2),
+                modifier = modifier.fillMaxSize(),
+                contentPadding = PaddingValues(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                items(state.pokemons, key = { it.id }) { pokemon ->
+                    PokemonCard(
+                        pokemon = pokemon,
+                        onClick = { onPokemonClick(pokemon.nome) }
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun PokemonCard(pokemon: Pokemon, onClick: () -> Unit) {
+    Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            AsyncImage(
+                model = pokemon.imagemUrl,
+                contentDescription = pokemon.nome,
+                modifier = Modifier.size(120.dp)
+            )
+            Text(
+                text = "#${pokemon.id.toString().padStart(3, '0')}",
+                style = MaterialTheme.typography.labelMedium
+            )
+            Text(
+                text = pokemon.nome,
+                style = MaterialTheme.typography.titleMedium
+            )
+        }
+    }
+}

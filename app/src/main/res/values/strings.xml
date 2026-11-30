@@ -1,3 +1,10 @@
 <resources>
     <string name="app_name">PokedexApp</string>
+    <string name="erro_conexao">Sem conexão com a internet</string>
+    <string name="erro_generico">Algo deu errado. Tente novamente.</string>
+    <string name="tentar_novamente">Tentar novamente</string>
+    <string name="voltar">← Voltar</string>
+    <string name="altura">Altura: %1$.1f m</string>
+    <string name="peso">Peso: %1$.1f kg</string>
+    <string name="atributos">Atributos</string>
 </resources>
